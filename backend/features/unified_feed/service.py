@@ -8,8 +8,8 @@ from backend.core.exceptions import AppError, InvalidCursorError
 from backend.features.unified_feed import cursor as cursors
 from backend.features.unified_feed.domain import (
     FeedItem,
+    FeedRequest,
     FeedSource,
-    SortOrder,
     SourceId,
     SourcePage,
     merge,
@@ -57,10 +57,8 @@ class FeedService:
 
     async def search(
         self,
-        topic: str,
+        request: FeedRequest,
         source_id: SourceId | None,
-        sort: SortOrder,
-        limit: int,
         cursor: str | None,
     ) -> Feed:
         """Search every requested source at once and merge what comes back.
@@ -68,7 +66,6 @@ class FeedService:
         One failing source is reported next to the others' results. The call fails only
         when no source could answer.
         """
-        topic = " ".join(topic.split())
         positions = cursors.decode(cursor) if cursor else {}
         requested = [
             source
@@ -77,7 +74,7 @@ class FeedService:
         ]
         active = [source for source in requested if source.is_configured]
         outcomes = await asyncio.gather(
-            *(self._load(s, topic, sort, limit, positions.get(s.id)) for s in active),
+            *(self._load(s, request, positions.get(s.id)) for s in active),
             return_exceptions=True,
         )
 
@@ -97,17 +94,23 @@ class FeedService:
         if active and len(failures) == len(active):
             raise next(iter(failures.values()))
         return Feed(
-            items=merge(pages, sort),
+            items=merge(pages, request.sort),
             sources=[_report(source, failures.get(source.id)) for source in requested],
             next_cursor=cursors.encode(next_positions),
         )
 
     async def _load(
-        self, source: FeedSource, topic: str, sort: SortOrder, limit: int, token: str | None
+        self, source: FeedSource, request: FeedRequest, token: str | None
     ) -> SourcePage:
         return await self._caches[source.id].get_or_load(
-            (topic.casefold(), sort, limit, token),
-            lambda: source.search(topic, sort, limit, token),
+            (
+                tuple(map(str.casefold, request.tags)),
+                request.sort,
+                request.period,
+                request.limit,
+                token,
+            ),
+            lambda: source.search(request, token),
         )
 
 

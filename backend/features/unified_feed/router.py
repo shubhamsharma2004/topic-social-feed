@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 
+from backend.features.unified_feed.domain import FeedRequest
 from backend.features.unified_feed.schemas import (
     FeedQuery,
     FeedResponse,
@@ -9,6 +10,7 @@ from backend.features.unified_feed.schemas import (
     SourcesResponse,
 )
 from backend.features.unified_feed.service import FeedService
+from backend.features.unified_feed.topic import parse_tags
 
 router = APIRouter(prefix="/feed", tags=["feed"])
 
@@ -25,12 +27,18 @@ async def search_feed(
     query: Annotated[FeedQuery, Query()], service: Service, response: Response
 ) -> FeedResponse:
     """Search a topic across sources. `sources` reports any that could not answer."""
-    feed = await service.search(query.q, query.source, query.sort, query.limit, query.cursor)
+    request = FeedRequest(parse_tags(query.q), query.sort, query.period, query.limit)
+    feed = await service.search(request, query.source, query.cursor)
     # A partial feed is not cached, so a recovered source shows up straight away.
     response.headers["Cache-Control"] = (
         "public, max-age=0, s-maxage=900" if feed.is_complete else "no-store"
     )
-    return FeedResponse.model_validate(feed)
+    return FeedResponse(
+        tags=list(request.tags),
+        items=feed.items,
+        sources=feed.sources,
+        next_cursor=feed.next_cursor,
+    )
 
 
 @router.get("/sources")

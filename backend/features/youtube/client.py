@@ -7,7 +7,13 @@ import httpx
 from pydantic import SecretStr
 
 from backend.core.exceptions import AppError, InvalidCursorError
-from backend.features.unified_feed.domain import FeedItem, SortOrder, SourceId, SourcePage
+from backend.features.unified_feed.domain import (
+    FeedItem,
+    FeedRequest,
+    SortOrder,
+    SourceId,
+    SourcePage,
+)
 from backend.shared.clients.http import request_json
 from backend.shared.utils.text import html_to_text, web_url
 
@@ -43,17 +49,18 @@ class YouTubeSource:
     def is_configured(self) -> bool:
         return bool(self._api_key.get_secret_value())
 
-    async def search(
-        self, topic: str, sort: SortOrder, limit: int, page_token: str | None
-    ) -> SourcePage:
+    async def search(self, request: FeedRequest, page_token: str | None) -> SourcePage:
         params: dict[str, str | int] = {
             "part": "snippet",
             "type": "video",
             "safeSearch": "moderate",
-            "q": topic,
-            "order": ORDER[sort],
-            "maxResults": limit,
+            # "|" means "or", so several tags still cost a single search.
+            "q": "|".join(f'"{tag}"' if " " in tag else tag for tag in request.tags),
+            "order": ORDER[request.sort],
+            "maxResults": request.limit,
         }
+        if since := request.period.starts_at():
+            params["publishedAfter"] = since.strftime("%Y-%m-%dT%H:%M:%SZ")
         if page_token is not None:
             if not PAGE_TOKEN.fullmatch(page_token):
                 raise InvalidCursorError("This page link is not valid. Start the search again.")

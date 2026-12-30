@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from itertools import chain, zip_longest
 from typing import Protocol
@@ -15,6 +15,31 @@ class SortOrder(StrEnum):
     RELEVANCE = "relevance"
     RECENT = "recent"
     POPULAR = "popular"
+
+
+class Period(StrEnum):
+    WEEK = "week"
+    MONTH = "month"
+    YEAR = "year"
+    ANY = "any"
+
+    def starts_at(self, now: datetime | None = None) -> datetime | None:
+        """Start of the day, so paging and caching see a stable value."""
+        if self is Period.ANY:
+            return None
+        days = {Period.WEEK: 7, Period.MONTH: 30, Period.YEAR: 365}[self]
+        start = (now or datetime.now(UTC)) - timedelta(days=days)
+        return start.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+@dataclass(frozen=True, slots=True)
+class FeedRequest:
+    """What to look for. An item matches when it is about any one of the tags."""
+
+    tags: tuple[str, ...]
+    sort: SortOrder
+    period: Period
+    limit: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,9 +73,7 @@ class FeedSource(Protocol):
     @property
     def is_configured(self) -> bool: ...
 
-    async def search(
-        self, topic: str, sort: SortOrder, limit: int, page_token: str | None
-    ) -> SourcePage: ...
+    async def search(self, request: FeedRequest, page_token: str | None) -> SourcePage: ...
 
 
 def merge(pages: Sequence[list[FeedItem]], sort: SortOrder) -> list[FeedItem]:

@@ -1,4 +1,5 @@
 import base64
+import time
 
 import httpx
 import pytest
@@ -156,6 +157,40 @@ def test_rejection_reason_is_logged_without_free_text(client, upstream, caplog):
     assert KEY not in caplog.text
 
 
+@pytest.mark.parametrize(
+    ("text", "tags"),
+    [
+        ("latest AI updates", ["AI"]),
+        ("#AI, #robotics", ["AI", "robotics"]),
+        ("AI, ai , climate tech", ["AI", "climate tech"]),
+        ("new", ["new"]),
+    ],
+)
+def test_topic_is_cleaned_into_tags(client, text, tags):
+    assert client.get(URL, params={"q": text}).json()["tags"] == tags
+
+
+def test_several_tags_match_any_and_do_not_repeat(client, upstream):
+    response = client.get(URL, params={"q": "AI, climate tech"})
+    assert ids(response) == ["hn:1", "yt:a", "hn:2", "yt:b"]
+    assert [r.url.params["query"] for r in upstream.sent_to("hn.test")] == ["AI", "climate tech"]
+    youtube = [r for r in upstream.sent_to("yt.test") if r.url.path == "/search"]
+    assert [r.url.params["q"] for r in youtube] == ['AI|"climate tech"']
+
+
+def test_only_recent_items_are_requested_by_default(client, upstream):
+    client.get(URL, params=Q)
+    since = int(upstream.sent_to("hn.test")[0].url.params["numericFilters"].split(">")[1])
+    assert 30 <= (time.time() - since) / 86400 <= 31
+    assert upstream.sent_to("yt.test")[0].url.params["publishedAfter"].endswith("T00:00:00Z")
+
+
+def test_any_period_has_no_date_limit(client, upstream):
+    client.get(URL, params={**Q, "period": "any"})
+    assert "numericFilters" not in upstream.sent_to("hn.test")[0].url.params
+    assert "publishedAfter" not in upstream.sent_to("yt.test")[0].url.params
+
+
 def test_repeated_search_is_cached(client, upstream):
     client.get(URL, params=Q)
     count = len(upstream.requests)
@@ -165,7 +200,17 @@ def test_repeated_search_is_cached(client, upstream):
 
 @pytest.mark.parametrize(
     "bad",
-    [{"q": ""}, {"q": "a"}, {"q": "x" * 101}, {"source": "x"}, {"sort": "x"}, {"limit": 26}],
+    [
+        {"q": ""},
+        {"q": "a"},
+        {"q": "x" * 101},
+        {"source": "x"},
+        {"sort": "x"},
+        {"period": "x"},
+        {"q": ", #"},
+        {"q": "a1,b2,c3,d4,e5,f6"},
+        {"limit": 26},
+    ],
 )
 def test_rejects_invalid_input(client, upstream, bad):
     response = client.get(URL, params={**Q, **bad})
