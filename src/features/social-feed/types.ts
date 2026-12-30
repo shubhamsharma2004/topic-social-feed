@@ -2,6 +2,8 @@
 export type SourceId = 'hacker_news' | 'youtube'
 export type SortOrder = 'relevance' | 'recent' | 'popular'
 
+export type Period = 'week' | 'month' | 'year' | 'any'
+
 export interface FeedItem {
   id: string
   source: SourceId
@@ -25,6 +27,8 @@ export interface SourceReport {
 }
 
 export interface FeedPage {
+  /** The topic as searched, without filler words. */
+  tags: string[]
   items: FeedItem[]
   sources: SourceReport[]
   next_cursor: string | null
@@ -33,4 +37,5 @@ export interface FeedPage {
 export interface FeedFilters {
   source: SourceId | null
   sort: SortOrder
+  period: Period
 }

@@ -42,9 +42,15 @@ export function Feed({ topic, filters, onOpen }: FeedProps) {
       )}
       {data.items.length === 0 && data.issues.length === 0 && (
         <Notice title={`No posts found about “${topic}”`}>
-          Try a broader topic or check the spelling.
+          Try a longer period, a broader topic, or check the spelling.
         </Notice>
       )}
+      <p className={styles.tags}>
+        <span className="visually-hidden">Searched for: </span>
+        {data.tags.map((tag) => (
+          <span key={tag}>#{tag}</span>
+        ))}
+      </p>
       <ul className={styles.list}>
         {data.items.map((item) => (
           <FeedCard key={item.id} item={item} onOpen={onOpen} />

@@ -13,7 +13,7 @@ import { useState, type SubmitEvent } from 'react'
 import styles from './TopicSearch.module.css'
 
 const SUGGESTED_TOPICS = [
-  { name: 'Artificial intelligence', icon: BrainCircuit },
+  { name: 'Latest AI updates', icon: BrainCircuit },
   { name: 'Startups', icon: TrendingUp },
   { name: 'Space exploration', icon: Rocket },
   { name: 'Climate tech', icon: Leaf },
@@ -46,7 +46,7 @@ export function TopicSearch({ topic, onSearch }: TopicSearchProps) {
     <div className={styles.wrapper} data-layout={topic ? 'row' : 'tiles'}>
       <form className={styles.form} role="search" onSubmit={handleSubmit}>
         <label className="visually-hidden" htmlFor="topic">
-          Topic
+          Topics or tags, separated by commas
         </label>
         <Search className={styles.icon} size={20} aria-hidden />
         <input
@@ -54,7 +54,7 @@ export function TopicSearch({ topic, onSearch }: TopicSearchProps) {
           className={styles.input}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Any topic, such as electric cars"
+          placeholder="AI, robotics, #startups"
           minLength={2}
           maxLength={100}
           required

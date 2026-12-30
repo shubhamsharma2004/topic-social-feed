@@ -1,4 +1,4 @@
-import { Play } from 'lucide-react'
+import { ExternalLink, Play } from 'lucide-react'
 import type { FeedItem } from '../types'
 import { siteName, stats, timeAgo } from '../utils/format'
 import styles from './FeedCard.module.css'
@@ -39,8 +39,20 @@ export function FeedCard({ item, onOpen }: FeedCardProps) {
         {isVideo && title}
         {item.summary && <p className={styles.summary}>{item.summary}</p>}
         <div className={styles.foot}>
-          <p className={styles.author}>{isVideo ? item.author : siteName(item.url)}</p>
-          <p>{stats(item)}</p>
+          <div>
+            <p className={styles.author}>{item.author}</p>
+            <p>{isVideo ? stats(item) : `${siteName(item.url)} · ${stats(item)}`}</p>
+          </div>
+          <a
+            className={styles.original}
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`View original: ${item.title}`}
+            title="View original"
+          >
+            <ExternalLink size={18} aria-hidden />
+          </a>
         </div>
       </div>
     </li>

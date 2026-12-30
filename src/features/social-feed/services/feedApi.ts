@@ -9,7 +9,13 @@ export function searchFeed(
 ): Promise<FeedPage> {
   return apiGet<FeedPage>(
     '/feed/search',
-    { q: topic, source: filters.source ?? undefined, sort: filters.sort, cursor },
+    {
+      q: topic,
+      source: filters.source ?? undefined,
+      sort: filters.sort,
+      period: filters.period,
+      cursor,
+    },
     signal,
   )
 }

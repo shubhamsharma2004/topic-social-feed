@@ -37,7 +37,7 @@ const OK: SourceReport[] = [
 ]
 
 function page(overrides: Partial<FeedPage> = {}): FeedPage {
-  return { items: [STORY, VIDEO], sources: OK, next_cursor: null, ...overrides }
+  return { tags: ['python'], items: [STORY, VIDEO], sources: OK, next_cursor: null, ...overrides }
 }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 const api = vi.fn<(url: URL) => Response | Promise<Response>>()
@@ -57,7 +57,7 @@ async function searchFor(topic: string, Mode: typeof StrictMode | typeof Fragmen
     </Mode>,
     { wrapper: QueryProvider },
   )
-  await user.type(screen.getByLabelText('Topic'), topic)
+  await user.type(screen.getByLabelText(/Topics or tags/), topic)
   await user.click(screen.getByRole('button', { name: 'Search' }))
   return user
 }
@@ -67,9 +67,22 @@ describe('searching a topic', () => {
     await searchFor('python')
     expect(await screen.findByRole('button', { name: 'A story' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'A video' })).toBeVisible()
-    expect(screen.getByText('1 point · 1.2K comments')).toBeVisible()
+    expect(screen.getByText('example.com · 1 point · 1.2K comments')).toBeVisible()
     expect(screen.getByText('2.5M views')).toBeVisible()
     expect(api).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks for recent posts, and shows creators, originals and tags', async () => {
+    api.mockImplementation(() => json(page({ tags: ['AI', 'robotics'] })))
+    await searchFor('AI, robotics')
+    expect(await screen.findByText('#robotics')).toBeVisible()
+    expect(lastParams()?.get('q')).toBe('AI, robotics')
+    expect(lastParams()?.get('period')).toBe('month')
+    expect(screen.getAllByText('ann')).toHaveLength(2)
+    expect(screen.getByRole('link', { name: 'View original: A story' })).toHaveAttribute(
+      'href',
+      STORY.url,
+    )
   })
 
   it('searches a suggested topic', async () => {
@@ -95,9 +108,11 @@ describe('searching a topic', () => {
     const user = await searchFor('python')
     await screen.findByText('A story')
     await user.click(screen.getByRole('button', { name: 'YouTube' }))
+    await user.selectOptions(screen.getByLabelText('Published'), 'Past week')
     await user.selectOptions(screen.getByLabelText('Sort by'), 'Newest')
     await waitFor(() => expect(lastParams()?.get('sort')).toBe('recent'))
     expect(lastParams()?.get('source')).toBe('youtube')
+    expect(lastParams()?.get('period')).toBe('week')
   })
 })
 

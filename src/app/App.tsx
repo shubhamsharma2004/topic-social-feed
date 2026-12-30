@@ -9,7 +9,7 @@ import styles from './App.module.css'
 
 export function App() {
   const [topic, setTopic] = useState('')
-  const [filters, setFilters] = useState<Filters>({ source: null, sort: 'relevance' })
+  const [filters, setFilters] = useState<Filters>({ source: null, sort: 'relevance', period: 'month' })
   const [openItem, setOpenItem] = useState<FeedItem | null>(null)
 
   return (
@@ -21,8 +21,8 @@ export function App() {
         </h1>
         {!topic && (
           <div className={styles.intro}>
-            <h2>One topic, videos and discussions together</h2>
-            <p>Search anything to read YouTube and Hacker News in a single feed.</p>
+            <h2>Your topics, from every side</h2>
+            <p>Enter one or more topics to see recent YouTube videos and Hacker News stories together.</p>
           </div>
         )}
         <TopicSearch topic={topic} onSearch={setTopic} />
