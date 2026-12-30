@@ -1,0 +1,24 @@
+.wrapper {
+  display: grid;
+  gap: 0.75rem;
+}
+.form {
+  display: flex;
+  gap: 0.5rem;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+}
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.suggestions button {
+  border-radius: 999px;
+}
+.suggestions button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
