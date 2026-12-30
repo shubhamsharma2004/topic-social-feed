@@ -2,7 +2,7 @@
 
 **Live app:** https://topic-social-feed.vercel.app
 
-Search any topic and read one combined feed of YouTube videos and Hacker News stories. Filter by source, sort by relevance, date or popularity, and open any item for details.
+Enter one or more topics, such as “latest AI updates” or “#robotics, climate tech”, and read recent YouTube videos and Hacker News stories in one feed. Filter by source and period, sort by relevance, date or popularity, and open any item for details.
 
 React 19, TypeScript and Vite on the frontend. FastAPI on Python 3.12 on the backend. Both deploy together as one Vercel project.
 
@@ -70,14 +70,16 @@ All endpoints are `GET` under `/api/v1`.
 
 | Param | Rules |
 |---|---|
-| `q` | Required, 2 to 100 characters |
+| `q` | Required, 2 to 100 characters. Up to 5 topics separated by commas or `#`; items matching any are returned |
 | `source` | `hacker_news` or `youtube`. Omit for both |
+| `period` | `week`, `month` (default), `year` or `any` |
 | `sort` | `relevance` (default), `recent` or `popular` |
 | `limit` | Results per source, 1 to 25, default 12 |
 | `cursor` | `next_cursor` from the previous page |
 
 ```json
 {
+  "tags": ["AI"],
   "items": [{ "id": "hn:1", "source": "hacker_news", "title": "...", "url": "...", "author": "...",
               "published_at": "...", "popularity": 120, "comments": 14, "summary": null,
               "thumbnail_url": null, "discussion_url": "...", "video_id": null }],
@@ -87,6 +89,7 @@ All endpoints are `GET` under `/api/v1`.
 ```
 
 - `popularity` is points on Hacker News and views on YouTube.
+- `tags` is the topic as searched. Filler such as “latest” and “updates” is removed, because sources match every word.
 - `state` is `ok`, `failed` or `not_configured`. If one source fails, the other's results are still returned. The request fails only when every source does.
 
 **`/feed/sources`** lists sources and whether each is configured. **`/health`** returns `{ "status": "ok" }`.
@@ -137,8 +140,9 @@ backend/
 
 ## Limits to know about
 
-- **YouTube allows 100 searches per day by default.** Every new topic, sort or page uses one. Results are cached for 15 minutes on Vercel's CDN and up to an hour in a warm instance. When the quota runs out, the feed continues with Hacker News.
+- **YouTube allows 100 searches per day by default.** Every new topic, period, sort or page uses one. Results are cached for 15 minutes on Vercel's CDN and up to an hour in a warm instance. When the quota runs out, the feed continues with Hacker News.
 - **Caches are temporary.** Function instances share no memory and nothing is stored permanently.
+- **The Hacker News author is whoever posted the story,** who may not have written the linked article.
 - **"Newest" is ordered within each loaded page.** A later page can contain an item newer than one already shown, because each source pages separately.
 
 ## Security
