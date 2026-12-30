@@ -8,18 +8,42 @@ React 19, TypeScript and Vite on the frontend. FastAPI on Python 3.12 on the bac
 
 ## Run locally
 
-Requires Node 24 and [uv](https://docs.astral.sh/uv/).
+You need Git, Node 24 and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv downloads Python 3.12 if it is missing.
+
+**1. Get the code and install**
 
 ```bash
+git clone https://github.com/shubhamsharma2004/topic-social-feed.git
+cd topic-social-feed
 npm install
-uv venv --python 3.12 .venv && uv pip install -r requirements-dev.txt
-cp .env.example .env     # then add YOUTUBE_API_KEY
+uv venv --python 3.12 .venv
+uv pip install -r requirements-dev.txt
+cp .env.example .env     # then add YOUTUBE_API_KEY (see below)
+```
 
-npm run dev:api          # terminal 1: API on http://localhost:8000
-npm run dev              # terminal 2: app on http://localhost:5173
+**2. Start the API** in one terminal, on http://localhost:8000
+
+```bash
+npm run dev:api
+```
+
+**3. Start the app** in a second terminal, then open http://localhost:5173
+
+```bash
+npm run dev
 ```
 
 Interactive API docs: http://localhost:8000/api/docs
+
+### If something does not start
+
+- **Port 8000 is in use.** Pick another port for the API and point the app at it:
+  ```bash
+  .venv/bin/uvicorn backend.main:app --reload --port 8001
+  API_PROXY=http://127.0.0.1:8001 npm run dev     # in the second terminal
+  ```
+- **On Windows,** the `npm run` scripts for Python expect macOS or Linux paths. Start the API with `.venv\Scripts\uvicorn backend.main:app --reload --port 8000` instead.
+- **After editing `.env`,** restart the API to load the new values.
 
 ### Get a YouTube key
 
@@ -104,7 +128,7 @@ backend/
 
 ## Deploy to Vercel
 
-1. Push this folder to a Git repository and import it in Vercel, or run `npx vercel` here.
+1. Import the GitHub repository in Vercel. Every push to `main` then deploys automatically. To deploy without GitHub, run `npx vercel --prod` here.
 2. Leave the build settings alone: [vercel.json](vercel.json) sets them.
 3. Add `YOUTUBE_API_KEY` under Settings, Environment Variables, then redeploy.
 4. Check that `https://<your-app>/api/v1/feed/sources` shows YouTube as configured, then search a topic.
