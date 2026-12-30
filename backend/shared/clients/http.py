@@ -15,6 +15,17 @@ from backend.core.exceptions import (
 logger = logging.getLogger(__name__)
 
 
+def _error_reason(response: httpx.Response) -> str:
+    """Google-style reason codes, such as API_KEY_INVALID. Free text is never logged."""
+    try:
+        error = response.json()["error"]
+        entries = [*error.get("details", []), *error.get("errors", [])]
+        reasons = [str(entry["reason"]) for entry in entries if entry.get("reason")]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return "no reason given"
+    return ", ".join(r for r in reasons if r.isidentifier() and len(r) <= 60) or "no reason given"
+
+
 def _is_429(response: httpx.Response) -> bool:
     return response.status_code == 429
 
@@ -44,7 +55,9 @@ async def request_json(
         logger.warning("%s rate limited the request", service)
         raise UpstreamRateLimitedError(f"{service} is busy. Try again in a moment.")
     if response.is_error:
-        logger.warning("%s returned HTTP %s", service, response.status_code)
+        logger.warning(
+            "%s returned HTTP %s (%s)", service, response.status_code, _error_reason(response)
+        )
         raise UpstreamUnavailableError(f"{service} is unavailable right now.")
 
     try:

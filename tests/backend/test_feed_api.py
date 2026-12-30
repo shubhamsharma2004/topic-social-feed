@@ -146,6 +146,16 @@ def test_key_is_sent_as_a_header_and_never_returned(client, upstream, caplog):
     assert KEY not in caplog.text
 
 
+def test_rejection_reason_is_logged_without_free_text(client, upstream, caplog):
+    upstream.youtube_search = httpx.Response(
+        400,
+        json={"error": {"message": f"bad {KEY}", "errors": [{"reason": "API_KEY_INVALID"}]}},
+    )
+    client.get(URL, params={**Q, "source": "youtube"})
+    assert "HTTP 400 (API_KEY_INVALID)" in caplog.text
+    assert KEY not in caplog.text
+
+
 def test_repeated_search_is_cached(client, upstream):
     client.get(URL, params=Q)
     count = len(upstream.requests)
