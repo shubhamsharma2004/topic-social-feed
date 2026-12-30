@@ -1,5 +1,7 @@
 # Topic Feed
 
+**Live app:** https://topic-social-feed.vercel.app
+
 Search any topic and read one combined feed of YouTube videos and Hacker News stories. Filter by source, sort by relevance, date or popularity, and open any item for details.
 
 React 19, TypeScript and Vite on the frontend. FastAPI on Python 3.12 on the backend. Both deploy together as one Vercel project.
