@@ -6,6 +6,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+  overflow-wrap: anywhere;
 }
 .notice[data-tone='error'] {
   border-color: var(--danger);

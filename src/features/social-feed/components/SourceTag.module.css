@@ -1,0 +1,18 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--text);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.tag::before {
+  content: '';
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 3px;
+  background: #ff6600;
+}
+.tag[data-source='youtube']::before {
+  background: #ff0033;
+}

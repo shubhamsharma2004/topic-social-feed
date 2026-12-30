@@ -2,6 +2,12 @@ import type { FeedFilters as Filters, SortOrder, SourceId } from '@/features/soc
 import { SOURCE_LABELS } from '@/features/social-feed/utils/format'
 import styles from './FeedFilters.module.css'
 
+const SOURCES: { id: SourceId | null; label: string }[] = [
+  { id: null, label: 'All' },
+  { id: 'youtube', label: SOURCE_LABELS.youtube },
+  { id: 'hacker_news', label: SOURCE_LABELS.hacker_news },
+]
+
 const SORT_LABELS: Record<SortOrder, string> = {
   relevance: 'Most relevant',
   recent: 'Newest',
@@ -16,24 +22,20 @@ interface FeedFiltersProps {
 export function FeedFilters({ value, onChange }: FeedFiltersProps) {
   return (
     <div className={styles.filters}>
-      <label>
-        From
-        <select
-          value={value.source ?? ''}
-          onChange={(event) =>
-            onChange({ ...value, source: (event.target.value || null) as SourceId | null })
-          }
-        >
-          <option value="">All sources</option>
-          {Object.entries(SOURCE_LABELS).map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Sort by
+      <div className={styles.sources} role="group" aria-label="Source">
+        {SOURCES.map(({ id, label }) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={value.source === id}
+            onClick={() => onChange({ ...value, source: id })}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <label className={styles.sort}>
+        <span className="visually-hidden">Sort by</span>
         <select
           value={value.sort}
           onChange={(event) => onChange({ ...value, sort: event.target.value as SortOrder })}

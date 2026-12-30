@@ -16,9 +16,9 @@ export function Feed({ topic, filters, onOpen }: FeedProps) {
 
   if (feed.isLoading) {
     return (
-      <div role="status">
+      <div role="status" className={styles.list}>
         <span className="visually-hidden">Loading posts about {topic}</span>
-        {Array.from({ length: 5 }, (_, index) => (
+        {Array.from({ length: 6 }, (_, index) => (
           <div key={index} className={styles.skeleton} />
         ))}
       </div>

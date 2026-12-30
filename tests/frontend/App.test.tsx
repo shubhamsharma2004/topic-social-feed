@@ -94,7 +94,7 @@ describe('searching a topic', () => {
   it('requests again when filters change', async () => {
     const user = await searchFor('python')
     await screen.findByText('A story')
-    await user.selectOptions(screen.getByLabelText('From'), 'YouTube')
+    await user.click(screen.getByRole('button', { name: 'YouTube' }))
     await user.selectOptions(screen.getByLabelText('Sort by'), 'Newest')
     await waitFor(() => expect(lastParams()?.get('sort')).toBe('recent'))
     expect(lastParams()?.get('source')).toBe('youtube')

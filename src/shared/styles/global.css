@@ -1,22 +1,32 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f3f5f7, #14171a);
-  --surface: light-dark(#ffffff, #1d2125);
-  --text: light-dark(#1b2126, #e8ecef);
-  --muted: light-dark(#5a6670, #9da8b1);
-  --line: light-dark(#d5dbe0, #343b41);
-  --accent: light-dark(#0b6670, #5cc4cf);
-  --on-accent: light-dark(#ffffff, #06242a);
-  --accent-soft: light-dark(#dcf0f2, #123d43);
+  --bg: light-dark(#f4f5f9, #101218);
+  --surface: light-dark(#ffffff, #1a1d26);
+  --sunken: light-dark(#e7e9f1, #262a36);
+  --text: light-dark(#12141d, #eceef6);
+  --muted: light-dark(#585e70, #a3a9bb);
+  --line: light-dark(#dadde8, #343949);
+  --accent: light-dark(#2f43d6, #97a5ff);
+  --on-accent: light-dark(#ffffff, #0b1240);
+  --accent-soft: light-dark(#e3e7ff, #262f66);
   --danger: light-dark(#b3261e, #f2938c);
-  --radius: 10px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 6px 20px rgb(0 0 0 / 0.07);
+  --radius: 14px;
+  --radius-control: 10px;
+  font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif;
   line-height: 1.5;
 }
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 body {
   margin: 0;
@@ -45,8 +55,9 @@ select {
   min-height: 2.75rem;
   padding: 0.5rem 0.875rem;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--surface);
+  transition: border-color 120ms, background-color 120ms;
 }
 button {
   cursor: pointer;
@@ -65,7 +76,7 @@ button[data-variant='primary'] {
   color: var(--on-accent);
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .visually-hidden {

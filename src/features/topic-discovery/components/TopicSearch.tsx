@@ -1,12 +1,26 @@
+import {
+  Bot,
+  BrainCircuit,
+  CodeXml,
+  Leaf,
+  Palette,
+  Rocket,
+  Search,
+  ShieldCheck,
+  TrendingUp,
+} from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import styles from './TopicSearch.module.css'
 
 const SUGGESTED_TOPICS = [
-  'Artificial intelligence',
-  'Startups',
-  'Climate tech',
-  'Space exploration',
-  'Web development',
+  { name: 'Artificial intelligence', icon: BrainCircuit },
+  { name: 'Startups', icon: TrendingUp },
+  { name: 'Space exploration', icon: Rocket },
+  { name: 'Climate tech', icon: Leaf },
+  { name: 'Web development', icon: CodeXml },
+  { name: 'Cybersecurity', icon: ShieldCheck },
+  { name: 'Robotics', icon: Bot },
+  { name: 'Product design', icon: Palette },
 ]
 
 interface TopicSearchProps {
@@ -29,11 +43,12 @@ export function TopicSearch({ topic, onSearch }: TopicSearchProps) {
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.wrapper} data-layout={topic ? 'row' : 'tiles'}>
       <form className={styles.form} role="search" onSubmit={handleSubmit}>
         <label className="visually-hidden" htmlFor="topic">
           Topic
         </label>
+        <Search className={styles.icon} size={20} aria-hidden />
         <input
           id="topic"
           className={styles.input}
@@ -49,14 +64,15 @@ export function TopicSearch({ topic, onSearch }: TopicSearchProps) {
         </button>
       </form>
       <div className={styles.suggestions} role="group" aria-label="Suggested topics">
-        {SUGGESTED_TOPICS.map((suggestion) => (
+        {SUGGESTED_TOPICS.map(({ name, icon: Icon }) => (
           <button
-            key={suggestion}
+            key={name}
             type="button"
-            aria-pressed={suggestion === topic}
-            onClick={() => search(suggestion)}
+            aria-pressed={name === topic}
+            onClick={() => search(name)}
           >
-            {suggestion}
+            <Icon aria-hidden />
+            {name}
           </button>
         ))}
       </div>

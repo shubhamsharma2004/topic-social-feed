@@ -30,3 +30,7 @@ export function stats(item: FeedItem): string {
 }
 
 export const SOURCE_LABELS = { hacker_news: 'Hacker News', youtube: 'YouTube' } as const
+
+export function siteName(url: string): string {
+  return URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, '') : ''
+}

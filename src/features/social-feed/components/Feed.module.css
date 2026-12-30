@@ -1,16 +1,21 @@
-.feed,
+.feed {
+  display: grid;
+  gap: 1rem;
+}
 .list {
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
 }
 .more {
   justify-self: center;
+  margin-top: 0.5rem;
+  padding-inline: 1.5rem;
 }
 .skeleton {
-  height: 7.5rem;
-  margin-bottom: 0.75rem;
+  height: 20rem;
   border-radius: var(--radius);
-  background: var(--line);
+  background: var(--sunken);
   animation: pulse 1.4s ease-in-out infinite;
 }
 @keyframes pulse {
